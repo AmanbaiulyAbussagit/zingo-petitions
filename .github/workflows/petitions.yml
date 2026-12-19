@@ -20,12 +20,19 @@ jobs:
   rust-wasm:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    # Override the root rust-toolchain (stable) so Cargo uses the target installed below.
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.1'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: 1.100.1
+          toolchain: ${{ env.RUSTUP_TOOLCHAIN }}
           targets: wasm32-unknown-unknown
+      - name: Check the active WASM toolchain
+        run: |
+          rustup show active-toolchain
+          rustup target list --installed | grep -Fx wasm32-unknown-unknown
       - run: cargo test --locked --manifest-path petition-kit/namesig/Cargo.toml
       - name: Install verified wasm-bindgen CLI
         run: |
