@@ -1,0 +1,29 @@
+{
+  "petition": {
+    "v": 1,
+    "network": "test",
+    "title": "Monthly Zcash meetup in Almaty",
+    "text": "We ask the community grants program to support a free monthly Zcash meetup in Almaty in 2027.\nБіз Алматыда ай сайын тегін кездесу өткізуді сұраймыз.",
+    "creator": "almatymeetup",
+    "collect": "utest1ht8rwfa5jrac5j3yth40n64wlfhm45xnyxhnfgtxv2a6cz2yd3k0cpsupj83qael3zhm7avqtjcrrxkcm378p6xfd5jqav2hzs9d67sc",
+    "opens": 4756703,
+    "closes": 4860383
+  },
+  "author": "N7qMmF5rZCx2-9MPVqC4QGRYz8RWLIgc750WNf_gMynjABKiGZ9A-vBImKY2gu36UwmKp-D3Wc6k0SQ7arRLCQ",
+  "signatures": [
+    {
+      "name": "almatymeetup",
+      "height": 4756703,
+      "sig": "3NWN847HlPbGQfbayQuEgf4DDnEh_pS_lepCf1VaRyxP5cRF-_tBzej3St59abcrKMxYPgeecEWYNvRjtmJkHg",
+      "txid": "a22db2721ac7addf169ca86bbcf477f4dfeec7cc6fbceedf7e5beca81d7ad987",
+      "mined": 4756705
+    },
+    {
+      "name": "astanavoter",
+      "height": 4756710,
+      "sig": "r1PHb2EjJhlXM8NF3XclNQwFCxywELTUoF5xYcCNGwD0NtUiYWg4qS2NksOWQx2X4SDsytsi6aoz1ayFXAQnPQ",
+      "txid": "bbe8fb9cbafdec185052574175d8fb8fed5530e015d48f630704e5cb871b66cb",
+      "mined": 4756712
+    }
+  ]
+}

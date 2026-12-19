@@ -1,0 +1,41 @@
+name: Petitions
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+      - working-directory: petition-kit
+        run: node --test
+      - run: node demo/offline.mjs
+  rust-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-unknown-unknown
+      - run: cargo test --locked --manifest-path petition-kit/namesig/Cargo.toml
+      - name: Install verified wasm-bindgen CLI
+        run: |
+          curl -fsSL https://github.com/wasm-bindgen/wasm-bindgen/releases/download/0.2.130/wasm-bindgen-0.2.130-x86_64-unknown-linux-musl.tar.gz -o cli.tar.gz
+          echo '9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f  cli.tar.gz' | sha256sum -c -
+          tar -xf cli.tar.gz --strip-components=1 -C "$RUNNER_TEMP" --wildcards '*/wasm-bindgen'
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: petition-kit/build-wasm.sh
+      - run: git diff --exit-code -- petition-kit/pkg
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+      - run: node demo/offline.mjs

@@ -1,0 +1,74 @@
+/* One thin line over the screen, for as long as a run is. */
+.banner {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-height: 32px;
+  padding: 0 var(--space-20);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--bottom-sheet-border);
+  font-size: var(--text-xs);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--fg-syncing);
+}
+
+.dotDone {
+  background: var(--fg-accent);
+}
+
+.finished {
+  color: var(--fg-accent);
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+.percent {
+  color: var(--fg-syncing);
+}
+
+/* The wallet in hand gives way first: an alias varies without bound. */
+.inhand {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--fg-accent);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+/* How much of the run is done, along the bottom edge. */
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--fg-accent);
+  transition: width var(--duration-medium) var(--ease-standard);
+}

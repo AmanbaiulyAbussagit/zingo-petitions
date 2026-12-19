@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { createPetitionStore } = createRequire(import.meta.url)("../../public/petitionStore");
+
+test("per-wallet encrypted records reject stale saves after a switch, wrong chain, missing keys and corrupt data", async () => {
+  const db = new Map();
+  const settings = { getSync: (k) => db.get(k), setSync: (k, v) => db.set(k, v), unsetSync: (k) => db.delete(k) };
+  const first = "synthetic-a".repeat(3);
+  let wallet = first;
+  const store = createPetitionStore(settings, async () => wallet.replaceAll("-", ""));
+  const chain = "test";
+  const { fingerprint } = await store({ chain });
+  const value = [{ petition: { network: chain, title: "Private garden" } }];
+  assert.equal((await store({ chain, fingerprint, value })).ok, true);
+  assert.equal([...db.values()][0].includes("garden"), false);
+  assert.deepEqual((await store({ chain })).records, value);
+  assert.deepEqual((await store({ chain: "main" })).records, []);
+  assert.equal((await store({ chain: "main", fingerprint, value })).ok, false);
+  wallet = "synthetic-b".repeat(3);
+  assert.deepEqual((await store({ chain })).records, []);
+  assert.equal((await store({ chain, fingerprint, value })).ok, false);
+  wallet = "";
+  assert.equal((await store({ chain })).ok, false);
+  wallet = first;
+  db.set([...db.keys()][0], "damaged");
+  assert.equal((await store({ chain })).ok, false);
+  await store({ chain, fingerprint, value: [] });
+  assert.equal(db.size, 0);
+});

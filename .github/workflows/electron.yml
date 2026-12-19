@@ -1,0 +1,308 @@
+name: Electron CD
+
+on:
+  push:
+    tags:
+      - "zingo-pc-*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ${{ matrix.runner }}
+
+    # Released builds must carry the real SwapKit key: the renderer reads it at
+    # build time, and generate-swapkit-secrets.js falls back to a placeholder
+    # that SwapKitClient refuses at runtime. Job-level so every build step gets
+    # it.
+    env:
+      SWAPKIT_API_KEY: ${{ secrets.SWAPKIT_API_KEY }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            platform: linux
+            arch: x64
+            dist_script: dist:linux
+
+          # Raspberry Pi and other ARM64 Linux machines. Built natively on an
+          # ARM64 runner, so the addon compiles for the host. Ubuntu 22.04's
+          # glibc 2.35 keeps the binaries running on Raspberry Pi OS Bookworm
+          # (2.36).
+          - runner: ubuntu-22.04-arm
+            platform: linux
+            arch: arm64
+            dist_script: dist:linux-arm64
+
+          - runner: xcode-27
+            platform: mac
+            arch: x64
+            dist_script: dist:mac-x64
+            rust_target: x86_64-apple-darwin
+
+          - runner: xcode-27
+            platform: mac
+            arch: arm64
+            dist_script: dist:mac-arm64
+
+          - runner: xcode-27
+            platform: mas
+            arch: universal
+            dist_script: dist:mac-mas
+            rust_target: x86_64-apple-darwin
+
+          - runner: windows-latest
+            platform: win
+            arch: x64
+            dist_script: dist:win-x64
+
+          - runner: windows-latest
+            platform: win
+            arch: arm64
+            dist_script: dist:win-arm64
+            rust_target: aarch64-pc-windows-msvc
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      # Pinned to the Xcode of the release machine.
+      - name: Xcode 27.2
+        if: matrix.platform == 'mac' || matrix.platform == 'mas'
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '27.2'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+          targets: ${{ matrix.rust_target || '' }}
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Setup cmake
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: "latest"
+
+      - name: yarn setup
+        run: yarn setup
+
+      # The nym-proxy binary (bundled via extraResources on every platform) is
+      # built from zingolib, a separate repo. Fetching it is scripts/stage-nym-proxy.js'
+      # job, at the exact commit native/Cargo.lock resolved to, so the bundled
+      # binary always matches the zingolib the native addon compiles against —
+      # and so CI and a developer's machine run the same steps. Nothing to set
+      # up here; the dist:* script below drives it.
+
+      - name: Decode macOS certificate (DMG)
+        if: matrix.platform == 'mac'
+        env:
+          p12base64: ${{ secrets.p12cert }}
+        run: echo "$p12base64" | openssl base64 -d -out cert.p12
+
+      - name: Import macOS certificate (DMG)
+        if: matrix.platform == 'mac'
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.p12cert }}
+          p12-password: ${{ secrets.p12certpassword }}
+
+      - name: Import macOS certificates (MAS)
+        if: matrix.platform == 'mas'
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.p12certMas }}
+          p12-password: ${{ secrets.p12certMasPassword }}
+          keychain-password: ${{ secrets.p12certMasPassword }}
+
+      - name: Import macOS installer certificate (MAS)
+        if: matrix.platform == 'mas'
+        uses: apple-actions/import-codesign-certs@v3
+        with:
+          p12-file-base64: ${{ secrets.p12certMasInstaller }}
+          p12-password: ${{ secrets.p12certMasInstallerPassword }}
+          keychain-password: ${{ secrets.p12certMasPassword }}
+          create-keychain: false
+
+      - name: Install provisioning profile (MAS)
+        if: matrix.platform == 'mas'
+        env:
+          profile: ${{ secrets.provisioningProfile }}
+        run: |
+          echo "$profile" | base64 -D -o configs/Zingo_PC_Profile.provisionprofile
+
+      # electron-builder packs the .deb with the fpm it bundles, an x86_64
+      # binary that cannot run on ARM64; the system fpm stands in for it.
+      - name: Install fpm (Linux ARM64)
+        if: matrix.platform == 'linux' && matrix.arch == 'arm64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ruby ruby-dev build-essential
+          sudo gem install --no-document fpm
+
+      - name: Build (Linux)
+        if: matrix.platform == 'linux'
+        env:
+          USE_SYSTEM_FPM: ${{ matrix.arch == 'arm64' && 'true' || '' }}
+        run: yarn ${{ matrix.dist_script }}
+
+      - name: Build (macOS)
+        if: matrix.platform == 'mac'
+        env:
+          APPLE_ID: ${{ secrets.appleId }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.appleIdPassword }}
+          APPLE_TEAM_ID: ${{ secrets.appleTeamId }}
+          LZMA_API_STATIC: 1
+        run: yarn ${{ matrix.dist_script }}
+
+      - name: Build (macOS MAS)
+        if: matrix.platform == 'mas'
+        env:
+          LZMA_API_STATIC: 1
+          CSC_NAME: "Distheirs LLC (788KRST4S8)"
+        run: yarn ${{ matrix.dist_script }}
+
+      # Signed through Azure Artifact Signing (build.win.azureSignOptions). The
+      # certificate lives in Azure, never on disk; these three variables are what
+      # electron-builder's EnvironmentCredential authenticates with.
+      #
+      # The MSI is linked with `-sval` (build.msi.additionalLightArgs): WiX's ICE
+      # validation needs the Windows Installer service, which fails to start once
+      # the runner's environment passes 32 KB, and image 20261007 crossed it
+      # (actions/runner-images#6928). It checks the package's tables; it does
+      # not change what is built.
+      - name: Build (Windows)
+        if: matrix.platform == 'win'
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+        run: yarn ${{ matrix.dist_script }}
+
+      - name: Upload artifacts (Linux)
+        uses: actions/upload-artifact@v4
+        if: matrix.platform == 'linux'
+        with:
+          name: zingo-pc-linux-${{ matrix.arch }}
+          path: |
+            dist/*.deb
+            dist/*.AppImage
+
+      - name: Upload artifacts (macOS DMG)
+        uses: actions/upload-artifact@v4
+        if: matrix.platform == 'mac'
+        with:
+          name: zingo-pc-mac-${{ matrix.arch }}
+          path: dist/*.dmg
+
+      - name: Upload artifacts (macOS MAS)
+        uses: actions/upload-artifact@v4
+        if: matrix.platform == 'mas'
+        with:
+          name: zingo-pc-mas-${{ matrix.arch }}
+          path: dist/**/*.pkg
+
+      - name: Upload artifacts (Windows)
+        uses: actions/upload-artifact@v4
+        if: matrix.platform == 'win'
+        with:
+          name: zingo-pc-win-${{ matrix.arch }}
+          path: |
+            dist/*.msi
+            dist/*.zip
+
+  flatpak:
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: bilelmoussaoui/flatpak-github-actions:freedesktop-24.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Linux AppImage artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: zingo-pc-linux-x64
+          path: flatpak/
+
+      - name: Add Flathub remote (for Electron BaseApp)
+        run: flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+      - name: Resolve bundle name and patch manifest to use local AppImage
+        id: meta
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          # Version and build, so the bundle is named like every other artifact.
+          # The tag carries both (zingo-pc-2.0.25-179); electron-builder gets the
+          # build from build.buildVersion, but this bundle is named here.
+          VERSION=$(echo "$TAG" | grep -oP '\d+\.\d+\.\d+-\d+')
+          APPIMAGE=$(basename flatpak/*.AppImage)
+          echo "bundle=Zingo.PC-${VERSION}.flatpak" >> $GITHUB_OUTPUT
+          # Replace empty url+sha256 with the local artifact path
+          sed -i "s|url:.*|path: ${APPIMAGE}|" flatpak/co.zingo.pc.yml
+          sed -i "/sha256:/d" flatpak/co.zingo.pc.yml
+
+      - name: Build Flatpak bundle
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: ${{ steps.meta.outputs.bundle }}
+          manifest-path: flatpak/co.zingo.pc.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+
+      - name: Upload Flatpak as CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zingo-pc-flatpak
+          path: ${{ steps.meta.outputs.bundle }}
+
+  release:
+    needs: [build, flatpak]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: false
+
+      # A Store-bound package, not a user download. The .pkg goes to App Store
+      # Connect and is signed by the store on upload, so as published on a release
+      # page it is a file nobody can install.
+      - name: Keep the store package out of the public release
+        run: rm -rf artifacts/zingo-pc-mas-*
+
+      - name: Generate release notes
+        id: notes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const tag = context.ref.replace('refs/tags/', '');
+            const { data } = await github.rest.repos.generateReleaseNotes({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag_name: tag,
+            });
+            return data.body;
+          result-encoding: string
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body: |
+            ${{ steps.notes.outputs.result }}
+
+            ## Zingolabs
+            * @Oscar-Pepper @fluidvanadium @AloeareV @idky137 @dorianvp @nachog00 @karentaponte and @zancas making the magic behind the scenes.
+
+            ## Manual Testing
+            * Windows & Linux by @edicksonjga.
+            * MacOS by @juanky201271
+          files: artifacts/**/*

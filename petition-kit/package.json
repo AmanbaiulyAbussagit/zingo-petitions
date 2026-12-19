@@ -1,0 +1,12 @@
+{
+  "name": "petition-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "web": "node serve.mjs",
+    "wasm": "cargo build --release --target wasm32-unknown-unknown --manifest-path namesig/Cargo.toml && wasm-bindgen --target web --out-dir pkg namesig/target/wasm32-unknown-unknown/release/namesig.wasm"
+  }
+}

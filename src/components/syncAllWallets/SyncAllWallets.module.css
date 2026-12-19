@@ -1,0 +1,132 @@
+.text {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.facts {
+  margin: 0;
+  padding-left: var(--space-20);
+  color: var(--fg-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+  font-size: var(--text-xs);
+}
+
+.summaryText {
+  font-weight: var(--weight-semibold);
+}
+
+.summaryAside {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: var(--sync-all-list-height);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.names {
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state {
+  color: var(--fg-muted);
+  font-size: var(--text-2xs);
+}
+
+.server {
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+}
+
+.accent {
+  color: var(--fg-accent);
+}
+
+.syncing {
+  color: var(--fg-syncing);
+}
+
+.viewOnly {
+  color: var(--fg-view-only);
+}
+
+.danger {
+  color: var(--fg-danger);
+}
+
+.badges {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.cancel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--border-danger);
+  border-radius: var(--radius-md);
+  background: var(--bg-danger-subtle);
+  font-size: var(--text-xs);
+}
+
+.cancelTitle {
+  font-weight: var(--weight-semibold);
+}
+
+.cancelText {
+  color: var(--fg-muted);
+}
+
+.cancelActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-8);
+}

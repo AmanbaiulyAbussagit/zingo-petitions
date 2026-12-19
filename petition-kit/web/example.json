@@ -1,0 +1,101 @@
+{
+  "petition": {
+    "v": 1,
+    "network": "test",
+    "title": "Accept ZEC in the campus café",
+    "text": "We are students of the university. We ask the café to accept Zcash next to cards.\nEach signature belongs to the holder of a Zcash name.",
+    "creator": "alice",
+    "collect": "utest1m6h0x5p0ryej3e4raszk99rz3k3gxzj35j7ypw3mm98uxmxt3x7mnmu22cprpl7rls4cc5kxzvhqxju6pp4rxsw6ajnkm0d4egf4yrjx",
+    "opens": 1000,
+    "closes": 2000
+  },
+  "author": "4A0rYUb77gzB2tjR7wYpD_-7bm8-Oa9QAhzHP4280TRMEswhCAORYhhFg_mlQZFY0U62gJ2Bh3w9y1UxxxW7AA",
+  "signatures": [
+    {
+      "name": "alice",
+      "height": 1005,
+      "sig": "ZZD0GQ7bWad7UP0xNWbMVoERVgWAFs2PbfN-3jREV6gxOsO12HhHSQel2EtRUXDpSDivye95iUgyxeOy12p3Fg"
+    },
+    {
+      "name": "bob",
+      "height": 1010,
+      "sig": "AYSZz5XGCywotan2zNHBpe9RYxQvEeDLstvWiXtdk57wkpkO1NVCC3TpAqh6Dl5_HiwxjBykEEArjZF9tGBeNA"
+    },
+    {
+      "name": "carol",
+      "height": 1200,
+      "sig": "p2h8YpmOXkorxy2U9Oy4GdJt5N-1ArVn0LxLoRbQ5YjuXosmuHE-8x-GlPDBG5stIEP5_30pyR_TZsuMZGEtEg"
+    },
+    {
+      "name": "bob",
+      "height": 1500,
+      "sig": "fvzNkjqW8CD3_xVD4ZbKHABNU4fyXHfCSVQWBN2FWRPfKNL4QpvAwdn8AhMwJzHCSmpvyDon9lagf5yl-gQSJA"
+    },
+    {
+      "name": "dana",
+      "height": 1300,
+      "sig": "zUfGakXJ-NK2-wrufardhcW4Whj9Y47M_LfOan2d5AyT58RIuQECDJF8BGMULXiTF-I49FyOSyO6wWe-PKnnLg"
+    },
+    {
+      "name": "erlan",
+      "height": 1350,
+      "sig": "Ge-2na_BggNZ0AeRFunLvt59BwJFhFpKoWMXFJm1YISguQBod7b5p01tpDm37d9moG5pxcGJ66f0SUBxEfC4MA",
+      "mined": 1600
+    },
+    {
+      "name": "aigul",
+      "height": 1400,
+      "sig": "BHghrQaKb14GtlVkU9DpUTkPgnI_8u3MnJ9_yl5piwiXJE96-UHgMiKTgjZWcREEkCIABHoUB4Gnmzl2sFRtDQ"
+    }
+  ],
+  "registry": {
+    "alice": [
+      {
+        "id": 1,
+        "action": "claim",
+        "address": "utest1m6h0x5p0ryej3e4raszk99rz3k3gxzj35j7ypw3mm98uxmxt3x7mnmu22cprpl7rls4cc5kxzvhqxju6pp4rxsw6ajnkm0d4egf4yrjx",
+        "height": 900
+      }
+    ],
+    "bob": [
+      {
+        "id": 1,
+        "action": "claim",
+        "address": "utest1fm3azgphez3dtyp4yf22ake0pdv8v64sredvc68gqt6n952fd9annl7c80hpl3sl0j0dxadq7ppte0wxdvxz7phuaw4n68yxqqd4q00q",
+        "height": 950
+      }
+    ],
+    "carol": [
+      {
+        "id": 1,
+        "action": "claim",
+        "address": "utest1qklyadg0h0slgyfjk4r36anqsk5enftqcayhc8veycta304awd4nnn67zrs20a0xe6zrvwm53x82xhq3kr6amrsf53wd78tdpgcf7yh6",
+        "height": 1100
+      }
+    ],
+    "dana": [
+      {
+        "id": 1,
+        "action": "claim",
+        "address": "utest1m6h0x5p0ryej3e4raszk99rz3k3gxzj35j7ypw3mm98uxmxt3x7mnmu22cprpl7rls4cc5kxzvhqxju6pp4rxsw6ajnkm0d4egf4yrjx",
+        "height": 980
+      }
+    ],
+    "erlan": [
+      {
+        "id": 1,
+        "action": "claim",
+        "address": "utest1fm3azgphez3dtyp4yf22ake0pdv8v64sredvc68gqt6n952fd9annl7c80hpl3sl0j0dxadq7ppte0wxdvxz7phuaw4n68yxqqd4q00q",
+        "height": 990
+      }
+    ],
+    "aigul": [
+      {
+        "id": 1,
+        "action": "claim",
+        "address": "utest1qklyadg0h0slgyfjk4r36anqsk5enftqcayhc8veycta304awd4nnn67zrs20a0xe6zrvwm53x82xhq3kr6amrsf53wd78tdpgcf7yh6",
+        "height": 1450
+      }
+    ]
+  }
+}

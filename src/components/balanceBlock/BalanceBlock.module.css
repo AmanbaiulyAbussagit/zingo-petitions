@@ -1,0 +1,33 @@
+/*
+ * The padding both balance blocks sit in.
+ *
+ * Shared because they are two renderings of one thing and had drifted apart:
+ * the plain block took the generic 16px utility, the highlight an inline `1em`
+ * that resolved to fourteen. Neither number meant anything in particular.
+ *
+ * Trimmed vertically and left alone horizontally. The block sits inside a
+ * `.well` that already brings 11px above and below, so the two paddings stack
+ * into a band deeper than the figure inside it needs — and every screen that
+ * carries this loses that height from the part below, where the work happens.
+ * Sideways there is no such doubling worth undoing.
+ */
+.block {
+  padding: 16px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+/* The fiat value as a pill that opens the currency picker. */
+.fiatpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 1px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

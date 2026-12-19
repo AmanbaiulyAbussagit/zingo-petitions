@@ -1,0 +1,14 @@
+{
+  "alice": {
+    "address": "utest1m6h0x5p0ryej3e4raszk99rz3k3gxzj35j7ypw3mm98uxmxt3x7mnmu22cprpl7rls4cc5kxzvhqxju6pp4rxsw6ajnkm0d4egf4yrjx",
+    "ufvk": "uviewtest1hhe06jgcz9g370x90l802lta5ze3xumg62cuz9wpc0x2g5n8crsnm534lm9mcyzn3pvp4r8ly9c23px36tekdkawec4xmhjn3uhflk524ed6cgsrpku2f28knx6len5znh7xl4telwmmf3kwr5j9jalcdl2cpy078y845z6w9t3jsyd8ewzg7jqjaqrcq"
+  },
+  "bob": {
+    "address": "utest1fm3azgphez3dtyp4yf22ake0pdv8v64sredvc68gqt6n952fd9annl7c80hpl3sl0j0dxadq7ppte0wxdvxz7phuaw4n68yxqqd4q00q",
+    "ufvk": "uviewtest1u840ccrfkwm460jd5r9cjuws09t6gr6px3cgjw4m30pp3kx7cynwq4wfew7z32vhgddhy4zgqmkssu4smwslse3phepjtns23neqafu3ngfje87h0z22ur8nj058x7np7ejmmrq7pfgznm02ucfjsg4dj6v458fpta7c0423wnsrlpywt5kgjhccgg45j"
+  },
+  "carol": {
+    "address": "utest1qklyadg0h0slgyfjk4r36anqsk5enftqcayhc8veycta304awd4nnn67zrs20a0xe6zrvwm53x82xhq3kr6amrsf53wd78tdpgcf7yh6",
+    "ufvk": "uviewtest1jncn87kuvlypfarune2xzwtvuqhg0rm2phr99e2zsw7wnqufgq3eeyyxh3r9rx7v2aap63xmm0lhqydkhe76tellfmn5ktd5z8n4dag4qhcgj5agwgqw5t8q4k4pp8ylpskwg7599j85j7k5mxf9mtgj47qmnzzpemcrs586k0jzty9dezs24uqwm2x0p"
+  }
+}

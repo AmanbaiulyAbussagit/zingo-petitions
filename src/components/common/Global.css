@@ -1,0 +1,15 @@
+/* Legacy names, pointed at the design tokens until each screen moves onto
+   the tokens themselves (DESIGN.md, Known gaps). */
+:root {
+  --color-background-dark: var(--bg-surface);
+  --color-background: var(--bg-canvas);
+  --color-primary: var(--fg-accent);
+  --color-primary-disable: var(--bg-accent-disabled);
+  --color-zingo: var(--fg-muted);
+  --color-text: var(--fg-default);
+  --color-error: var(--fg-danger);
+  --color-warning: var(--fg-warning);
+
+  --modal-border: 1px solid var(--border-focus);
+  --modal-radius: var(--radius-lg);
+}

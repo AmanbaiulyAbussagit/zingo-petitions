@@ -1,0 +1,41 @@
+{
+  "petition": {
+    "v": 1,
+    "network": "test",
+    "title": "Host a Zcash meetup in Almaty",
+    "text": "Please host a free monthly workshop.",
+    "creator": "alice",
+    "collect": "utest1m6h0x5p0ryej3e4raszk99rz3k3gxzj35j7ypw3mm98uxmxt3x7mnmu22cprpl7rls4cc5kxzvhqxju6pp4rxsw6ajnkm0d4egf4yrjx",
+    "opens": 1000,
+    "closes": 11368
+  },
+  "author": "W0JSJndiS6e7bczIjMYA8oVQzoXveE9I3VmedoAvdZMNrdmaG1om1_Gw3lKN9benkXwdaXHiAlurYJoXIJn5Dw",
+  "signatures": [
+    {
+      "name": "bob",
+      "height": 1000,
+      "sig": "Z9cy108TK1-c6tCdYcSz83Yz7FHQQnFRn4pmCHOcnSoqW-Ba6xXq71WAXMxJ8s0lpGbpVkxiRe2Ow4bCROtoFw",
+      "mined": 1000
+    }
+  ],
+  "registry": {
+    "alice": [
+      {
+        "id": 1,
+        "name": "alice",
+        "address": "utest1m6h0x5p0ryej3e4raszk99rz3k3gxzj35j7ypw3mm98uxmxt3x7mnmu22cprpl7rls4cc5kxzvhqxju6pp4rxsw6ajnkm0d4egf4yrjx",
+        "action": "claim",
+        "height": 900
+      }
+    ],
+    "bob": [
+      {
+        "id": 2,
+        "name": "bob",
+        "address": "utest1fm3azgphez3dtyp4yf22ake0pdv8v64sredvc68gqt6n952fd9annl7c80hpl3sl0j0dxadq7ppte0wxdvxz7phuaw4n68yxqqd4q00q",
+        "action": "claim",
+        "height": 900
+      }
+    ]
+  }
+}

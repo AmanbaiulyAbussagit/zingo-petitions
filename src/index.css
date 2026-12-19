@@ -1,0 +1,110 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Native controls (selects, the search field's clear button, scrollbars) drawn for a dark page. */
+:root {
+  color-scheme: dark;
+}
+
+html {
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  color: var(--color-text);
+  height: 100vh;
+  background-color: var(--color-background);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+
+::-webkit-scrollbar {
+  width: var(--space-8);
+  height: var(--space-8);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bottom-sheet-border);
+  border-radius: var(--radius-xs);
+}
+
+h2 {
+  margin: 0;
+}
+
+li {
+  list-style: none;
+}
+
+a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+input[disabled] {
+  color: var(--color-text);
+}
+
+img,
+img::after,
+img::before {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-app-region: no-drag;
+  cursor: default;
+}
+
+a,
+a::after,
+a::before {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-app-region: no-drag;
+  cursor: default;
+}
+
+a:hover {
+  opacity: 0.8;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/*
+ * Modals paint above everything on the page.
+ *
+ * react-modal wraps every modal in a `.ReactModalPortal` div appended to the
+ * body, so this covers all of them at once — including any added later — no
+ * matter which `overlayClassName` they pass.
+ *
+ * Without it the overlays are `position: fixed` with no z-index, and they win
+ * only by being last in the DOM. That loses to any page element carrying a
+ * positive z-index of its own, such as the "Show contacts from all networks"
+ * row in Address Book, which showed through the modals on top of it.
+ *
+ * `position: relative` is what makes z-index apply to the wrapper. It does not
+ * disturb the overlay inside: fixed positioning is only knocked out of the
+ * viewport by transform, filter or perspective, none of which are used here.
+ */
+.ReactModalPortal {
+  position: relative;
+  z-index: 1000;
+}

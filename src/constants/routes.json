@@ -1,0 +1,19 @@
+{
+  "LOADING": "/",
+  "HOME": "/home",
+  "DASHBOARD": "/dashboard",
+  "SEND": "/send",
+  "RECEIVE": "/receive",
+  "ADDRESSBOOK": "/addressbook",
+  "NAMES": "/names",
+  "PETITIONS": "/petitions",
+  "HISTORY": "/history",
+  "MESSAGES": "/messages",
+  "ADDNEWWALLET": "/addnewwallet",
+  "INSIGHT": "/insight",
+  "MIGRATION": "/migration",
+  "SWAP": "/swap",
+  "SYNCALL": "/syncall",
+  "SEEDBACKUP": "/seedbackup",
+  "SETTINGS": "/settings"
+}

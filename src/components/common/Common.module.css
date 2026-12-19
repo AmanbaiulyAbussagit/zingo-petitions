@@ -1,0 +1,493 @@
+.well {
+  background-color: var(--color-background-dark);
+  padding: 16px;
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.verticalflex {
+  display: flex;
+  flex-direction: column;
+}
+
+.horizontalflex {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex {
+  display: flex;
+}
+
+.flexspacebetween {
+  display: flex;
+  justify-content: space-between;
+}
+
+.highlight {
+  color: var(--color-primary);
+}
+
+.xlarge {
+  font-size: 32px;
+}
+
+.large {
+  font-size: 18px;
+}
+
+.normal {
+  font-size: 14px;
+}
+
+.small {
+  font-size: 12px;
+}
+
+.fixedfont {
+  font-family: monospace;
+}
+
+.sublight {
+  color: var(--color-primary-disable);
+}
+
+.center {
+  text-align: center;
+}
+
+.right {
+  text-align: right;
+}
+
+.red {
+  color: var(--color-error);
+}
+
+.green {
+  color: var(--color-primary);
+}
+
+.yellow {
+  color: var(--color-warning);
+}
+
+.breakword {
+  word-break: break-all;
+}
+
+.verticalbuttons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  gap: 20px;
+}
+
+.primarybutton {
+  background-color: var(--color-primary);
+  color: var(--color-text);
+  text-align: center;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  border-color: var(--color-primary);
+  margin-left: 8px;
+  margin-right: 8px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.primarybutton:hover {
+  filter: brightness(1.15);
+}
+
+.primarybutton:active {
+  filter: brightness(0.9);
+}
+
+.primarybutton:disabled,
+.primarybutton[disabled] {
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-primary-disable);
+  color: var(--color-text);
+  cursor: not-allowed;
+  filter: none;
+}
+
+/*
+ * The way out of a screen, which changes nothing: Cancel, Close, Back. The same
+ * box as .primarybutton, so swapping one for the other moves nothing, and no fill,
+ * so it never reads as the thing the screen is asking for.
+ */
+.secondarybutton {
+  background-color: transparent;
+  color: var(--color-text);
+  text-align: center;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 10px 20px;
+  border: 2px solid var(--color-text);
+  border-radius: 4px;
+  margin-left: 8px;
+  margin-right: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.secondarybutton:hover {
+  background-color: rgba(218, 223, 225, 0.15);
+}
+
+.secondarybutton:active {
+  background-color: rgba(218, 223, 225, 0.25);
+}
+
+.secondarybutton:disabled,
+.secondarybutton[disabled] {
+  opacity: 0.5;
+  background-color: transparent;
+  cursor: not-allowed;
+}
+
+.marginnegativetitle {
+  margin-top: -20px;
+  margin-bottom: -20px;
+}
+
+/*
+ * The screen title, for screens that stand on their own.
+ *
+ * Screens fall into two groups. Send, History and Messages carry the balance
+ * block above the title and use `marginnegativetitle` to pull up against it.
+ * Swap, Address Book and Financial Insight have nothing above them, and they
+ * use this. Keep the spacing here rather than per screen, or the three drift
+ * apart again.
+ */
+.screentitle {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.padtopsmall {
+  padding-top: 4px;
+}
+
+.padbottomsmall {
+  padding-bottom: 4px;
+}
+
+.marginbottomsmall {
+  margin-bottom: 4px;
+}
+
+.margintopsmall {
+  margin-top: 4px;
+}
+
+.margintoplarge {
+  margin-top: 24px;
+}
+
+.marginleft {
+  margin-left: 16px;
+}
+
+.marginbottomlarge {
+  margin-bottom: 24px;
+}
+
+.padsmallall {
+  padding: 4px;
+}
+
+.zecsmallpart {
+  padding-left: 2px;
+}
+
+.blackbg {
+  background-color: var(--color-background-dark);
+}
+
+.maxwidth {
+  width: 100%;
+}
+
+/*
+ * A text field, in the shape the swap screen's address field has.
+ *
+ * The border and the background live on the wrapper rather than the input, so
+ * a field can carry a button, an icon or a select beside the text and still
+ * read as one control. `:focus-within` is what lets the wrapper light up when
+ * the input inside it takes focus.
+ *
+ * Started life on the swap asset card, moved to the swap stylesheet once three
+ * more fields there wanted it, and lives here now that the address book form
+ * does too. The alternative each time was a bare input with a width nudged
+ * inline, which looks like something the browser drew rather than part of the
+ * screen it is on.
+ */
+.fieldrow {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--color-zingo);
+  background-color: var(--color-background-dark);
+}
+
+.fieldrow:focus-within {
+  border-color: var(--color-primary);
+}
+
+.fieldinput {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 12px;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  flex: 1;
+  min-width: 0;
+}
+
+.fieldinput:focus {
+  outline: none;
+}
+
+/*
+ * A field whose control grows down the page instead of sitting on one line.
+ *
+ * `align-items: center` pins a two-line memo to the middle of the box and lets
+ * the padding above and below drift apart as it grows, so this stretches
+ * instead. Composed rather than written out: both classes land on the same
+ * element and both set `align-items`, but they are in one stylesheet, where
+ * source order is the file's own and not the bundler's.
+ */
+.fieldrowmulti {
+  composes: fieldrow;
+  align-items: stretch;
+}
+
+/*
+ * The textarea form of `.fieldinput`. The browser's resize grip goes because
+ * the control already sizes itself to its content, and a grip that fights the
+ * autosizing only lets the user break the layout.
+ */
+.fieldtextarea {
+  composes: fieldinput;
+  resize: none;
+  line-height: 1.5;
+}
+
+/*
+ * The figure a form is actually about — an amount to send, a fee it will cost.
+ *
+ * Larger and heavier than a field of text, because it is a number the user
+ * checks rather than a line they fill in, and `tabular-nums` so the digits
+ * hold their columns while it is being typed. The swap card sets the same
+ * size on its own amount; the two are not shared because that element also
+ * sets a colour, and two stylesheets setting `color` on one element is
+ * decided by whichever the bundler emits last. Change one and change the
+ * other: `.amountinput` and `.amounttext` in AssetCard.module.css.
+ */
+.fieldamount {
+  composes: fieldinput;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 12px;
+}
+
+/*
+ * A select as a field.
+ *
+ * It carries the border itself rather than through a `.fieldrow`, because it
+ * draws its own arrow and holds nothing beside its text — a row around it
+ * would be an element for nothing.
+ *
+ * The background is the part that cannot be inherited. `.fieldinput` sets
+ * `background: none` because on an input the row behind it supplies one; a
+ * select has no row, and the list the platform pops open takes its colours
+ * from the control — so a transparent select opens a near-white list of
+ * options against the app's dark ground. The `option` rule says the same
+ * thing again for the platforms that ask for it directly.
+ *
+ * The arrow is ours, not the platform's. Chromium draws its own against the
+ * border box and ignores padding entirely, so no amount of it moves the arrow
+ * off the edge — the only way to place one is to turn that one off with
+ * `appearance: none` and draw a replacement.
+ *
+ * Drawn from two gradients rather than an image, because an image would have
+ * to carry the colour as a literal: a data URI cannot read a custom property,
+ * and hardcoding `--color-text` here is exactly the thing that left five
+ * surfaces painted a colour nobody chose. Two triangles meeting at a point
+ * cost a few lines and stay in the palette.
+ *
+ * It sits the same 12px off the border that the value sits off the other one,
+ * so the field reads as having one margin rather than two. The right padding
+ * then keeps the text clear of the arrow rather than of the border.
+ */
+.fieldselect {
+  composes: fieldinput;
+  border-radius: 12px;
+  border: 1px solid var(--color-zingo);
+  background-color: var(--color-background-dark);
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-text) 50%),
+    linear-gradient(135deg, var(--color-text) 50%, transparent 50%);
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 30px;
+}
+
+.fieldselect option {
+  background-color: var(--color-background-dark);
+  color: var(--color-text);
+}
+
+/*
+ * An action inside a field: clear it, pick from contacts, save what is in it.
+ *
+ * Carried in the field's own colour rather than the text's, because these are
+ * things to do rather than things to read. `flex-shrink: 0` keeps them their
+ * own width while the input beside them gives way.
+ */
+.fieldaction {
+  flex-shrink: 0;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* A field the user cannot type into — the fee, which the wallet computes. */
+.fieldinput:disabled {
+  color: var(--color-text);
+  opacity: 0.7;
+  cursor: default;
+}
+
+.buttoncontainer {
+  text-align: center;
+  padding-top: 24px;
+}
+
+/*
+ * The dialog box: confirmations, errors, and the seed phrase and viewing key.
+ *
+ * Centred on its own height rather than started a quarter of the way down.
+ * The old `top: 25%` with a `-12.5%` transform pulled back an eighth of the
+ * box, not an eighth of the window — so a short dialog sat about where it
+ * meant to and a tall one, the seed phrase and viewing key together being the
+ * tallest, began well down the screen and ran off the bottom. `top: 50%` with
+ * `-50%` puts the middle of the box at the middle of the window whatever its
+ * height.
+ *
+ * And a ceiling, which it had none of: past that it scrolls instead of
+ * growing past the window. Every other modal class here already does both.
+ */
+.modal {
+  top: 50%;
+  left: 12.5%;
+  right: 12.5%;
+  bottom: auto;
+  opacity: 1;
+  transform: translateY(-50%);
+  background: var(--color-background);
+  position: absolute;
+  padding: 16px;
+  min-width: 800px;
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  border: var(--modal-border);
+  border-radius: var(--modal-radius);
+}
+
+/*
+ * A dialog centred in the window, sized by its caller.
+ *
+ * Four screens drew this by hand — the mixnet settings, app security, data
+ * import and the block explorer picker — each repeating the same eleven
+ * declarations inline and differing only in how wide it wanted to be. Each
+ * also passed `.modalOverlay` as its *content* class, the overlay's own class
+ * on the box inside it, which the inline styles then overrode completely.
+ *
+ * The width stays with the caller because that is the part that genuinely
+ * differs; everything else lives here. `max-height` is new: none of the four
+ * had one, so a long dialog ran off the screen with no way to scroll it.
+ */
+.centredsheet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  padding: 32px;
+  border-radius: var(--modal-radius);
+  background: var(--color-background);
+  border: var(--modal-border);
+}
+
+/*
+ * The dim behind every modal in the app.
+ *
+ * It was written out three times — here, in History.module.css as
+ * `txmodalOverlay` and in Send.module.css as `confirmOverlay` — with the same
+ * six declarations each time. Nothing distinguished them but which screen
+ * happened to need one first.
+ */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(100, 100, 100, 0.5);
+}
+
+.tableheader {
+  margin: 8px;
+  border-bottom: solid 1px var(--color-zingo);
+}
+
+.balancebox {
+  display: flex;
+  justify-content: space-between;
+}
+
+/*
+ * The wallet's failures arrive as a full cause chain joined with " ← ", which
+ * is long on purpose and the only place the actual reason is written. The page
+ * itself cannot scroll (html { overflow: hidden }), so the box scrolls: a
+ * chain longer than a few lines had nowhere to go and was simply cut off.
+ * break-word rather than break-all so addresses and txids stay selectable in
+ * whole runs.
+ */
+.fetcherrorbox {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.containermargin {
+  margin: 16px;
+}
+
+.memodiv {
+  white-space: pre-wrap;
+}
