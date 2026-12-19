@@ -52,7 +52,13 @@ beforeEach(() => {
       ],
     },
     "zns:quote": { ok: true, available: true, usdPerYear: 18 },
-    "zns:rate": { ok: true, usdPerZec: 600, fetchedAt: Date.now(), expiresAt: Date.now() + 60000 },
+    "zns:rate": {
+      ok: true,
+      sources: ["Gemini", "Bitfinex"],
+      usdPerZec: 600,
+      fetchedAt: Date.now(),
+      expiresAt: Date.now() + 60000,
+    },
     "zns:claim": {
       ok: true,
       to: "utest1treasury",
@@ -83,6 +89,7 @@ describe("Names", () => {
     const { setSendTo } = await show();
     type("AlmatyVoter.zec");
     fireEvent.click(await screen.findByText("Get the ZEC price", {}, { timeout: 3000 }));
+    expect(await screen.findByText(/Gemini \+ Bitfinex/)).toBeInTheDocument();
     expect(ipcRenderer.invoke).toHaveBeenCalledWith("zns:quote", "almatyvoter", "test");
     fireEvent.click(await screen.findByText("Continue to payment"));
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/send"));
@@ -98,6 +105,33 @@ describe("Names", () => {
       amount: 0.0309,
       memoString: "ZNS:claim:1y:almatyvoter:utest1mine",
     });
+  });
+
+  it("explains missing consensus with per-exchange details and allows a retry", async () => {
+    const success = answers["zns:rate"];
+    answers["zns:rate"] = {
+      ok: false,
+      reason: "spread",
+      diagnostics: [
+        { name: "Coinbase", status: "unavailable" },
+        { name: "Kraken", status: "stale" },
+        { name: "Gemini", status: "fresh", price: 600 },
+        { name: "Bitfinex", status: "fresh", price: 700 },
+      ],
+    };
+    await show();
+    type("almatyvoter");
+    fireEvent.click(await screen.findByText("Get the ZEC price"));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("within 5%");
+    expect(alert).toHaveTextContent("Coinbase: exchange unavailable");
+    expect(alert).toHaveTextContent("Kraken: trade older than 5 minutes");
+    expect(alert).toHaveTextContent("Gemini: $600.00/ZEC");
+    expect(screen.queryByText("Continue to payment")).not.toBeInTheDocument();
+    answers["zns:rate"] = success;
+    fireEvent.click(screen.getByText("Get the ZEC price"));
+    expect(await screen.findByText("Continue to payment")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("does not reuse an undated balance price for a purchase", async () => {

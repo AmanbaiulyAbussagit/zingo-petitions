@@ -69,20 +69,31 @@ describe("names", () => {
     expect(await names.all("test")).toEqual({ ok: true, names: [{ name: "alice", address: UA, expiresAt: "0" }] });
   });
 
-  const feed =
-    (a, b, age = 0) =>
-    async (url) => {
-      const time = Date.now() - age;
-      return {
-        ok: true,
-        json: async () =>
-          url.includes("kraken")
-            ? { result: { XZECZUSD: [[a, "0.5", time / 1000]] } }
-            : { price: b, time: new Date(time).toISOString() },
-      };
+  // Match by host and represent the native timestamp units of each exchange.
+  const feed = (prices) => async (url) => {
+    const host = new URL(url).hostname;
+    const name = {
+      "api.kraken.com": "Kraken",
+      "api.exchange.coinbase.com": "Coinbase",
+      "api.gemini.com": "Gemini",
+      "api-pub.bitfinex.com": "Bitfinex",
+    }[host];
+    const entry = prices[name];
+    if (entry === "down") throw new Error("unreachable");
+    if (!entry) return { ok: false, status: 503 };
+    const [price, age = 0] = entry;
+    const time = Date.now() - age;
+    const data = {
+      Kraken: { result: { XZECZUSD: [[price, "0.5", time / 1000]] } },
+      Coinbase: { price, time: new Date(time).toISOString() },
+      Gemini: [{ timestampms: time, price }],
+      Bitfinex: [[1234, time, -0.01, price]],
     };
+    return { ok: true, json: async () => data[name] };
+  };
+  const quote = (prices) => makeNames({ fetchImpl: feed(prices) }).names.rate();
   it("only offers an available testnet name at a current, reviewed price", async () => {
-    const { names } = makeNames({ fetchImpl: feed(690, 700) });
+    const { names } = makeNames({ fetchImpl: feed({ Kraken: [690], Coinbase: [700] }) });
     const rate = await names.rate();
     expect(rate).toMatchObject({ ok: true, usdPerZec: 695 });
     const req = { name: "almatyvoter", chain: "test", address: UA, usd: 18, fetchedAt: rate.fetchedAt };
@@ -108,15 +119,90 @@ describe("names", () => {
       clock.mockRestore();
     }
   });
+  it("still quotes from two agreeing markets without Coinbase or a fresh fourth price", async () => {
+    const fetchImpl = jest.fn(feed({ Kraken: [690], Coinbase: "down", Gemini: [700], Bitfinex: [10, 301000] }));
+    expect(await makeNames({ fetchImpl }).names.rate()).toMatchObject({
+      ok: true,
+      usdPerZec: 695,
+      sources: ["Kraken", "Gemini"],
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(4);
+    for (const [, options] of fetchImpl.mock.calls) {
+      expect(options).toMatchObject({ credentials: "omit", redirect: "error" });
+      expect(options.signal).toBeDefined();
+    }
+  });
+
+  it("can quote from Gemini and Bitfinex alone", async () => {
+    expect(await quote({ Gemini: ["100"], Bitfinex: [105] })).toMatchObject({
+      ok: true,
+      usdPerZec: 102.5,
+      sources: ["Gemini", "Bitfinex"],
+    });
+  });
+
+  it("never quotes a single surviving market and invalidates the previous price", async () => {
+    const prices = { Kraken: [700], Coinbase: [701] };
+    const { names } = makeNames({ fetchImpl: feed(prices) });
+    const previous = await names.rate();
+    expect(previous.ok).toBe(true);
+    prices.Coinbase = "down";
+    expect(await names.rate()).toMatchObject({ ok: false, reason: "network" });
+    expect(
+      await names.claim({ name: "almatyvoter", chain: "test", address: UA, usd: 18, fetchedAt: previous.fetchedAt }),
+    ).toEqual({ ok: false, reason: "expired" });
+  });
+
+  it("reports every unavailable, invalid and stale source separately", async () => {
+    expect(await quote({ Kraken: [700], Coinbase: [700, 301000], Bitfinex: ["bad"] })).toEqual({
+      ok: false,
+      reason: "stale",
+      diagnostics: [
+        { name: "Kraken", status: "fresh", price: 700 },
+        { name: "Coinbase", status: "stale" },
+        { name: "Gemini", status: "unavailable" },
+        { name: "Bitfinex", status: "invalid" },
+      ],
+    });
+  });
+
+  it("excludes outliers and never chains prices with extremes over 5% apart", async () => {
+    expect(await quote({ Kraken: [100], Coinbase: [102], Gemini: [101], Bitfinex: [70] })).toMatchObject({
+      ok: true,
+      usdPerZec: 101,
+      sources: ["Kraken", "Coinbase", "Gemini"],
+    });
+    expect(await quote({ Kraken: [100], Coinbase: [105], Gemini: [108] })).toMatchObject({
+      ok: true,
+      usdPerZec: 106.5,
+      sources: ["Coinbase", "Gemini"],
+    });
+  });
+
+  it("expires with the oldest included price, ignoring a stale fourth quote", async () => {
+    const now = 1797700000000;
+    const clock = jest.spyOn(Date, "now").mockReturnValue(now);
+    try {
+      const rate = await quote({ Kraken: [700, 299000], Gemini: [701], Bitfinex: [700, 300001] });
+      expect(rate.ok).toBe(true);
+      expect(rate.expiresAt).toBeGreaterThan(now);
+      expect(rate.expiresAt).toBeLessThanOrEqual(now + 1001);
+      expect((await quote({ Kraken: [700], Gemini: [700, 300000] })).ok).toBe(true);
+      expect((await quote({ Kraken: [700], Gemini: [700, 300001] })).ok).toBe(false);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it("refuses missing, stale, future, malformed or divergent quotes", async () => {
-    for (const [fetchImpl, reason] of [
-      [feed(100, 10), "spread"],
-      [feed(700, 700, 301000), "stale"],
-      [feed(700, 700, -50000), "stale"],
-      [feed(700, "bad"), "network"],
-      [async () => ({ ok: false }), "network"],
+    for (const [prices, reason] of [
+      [{ Kraken: [100], Coinbase: [105.01] }, "spread"],
+      [{ Kraken: [700, 301000], Coinbase: [700] }, "stale"],
+      [{ Kraken: [700], Coinbase: [700, -50000] }, "stale"],
+      [{ Kraken: [700], Coinbase: ["bad"] }, "network"],
+      [{}, "network"],
     ]) {
-      expect(await makeNames({ fetchImpl }).names.rate()).toEqual({ ok: false, reason });
+      expect(await quote(prices)).toMatchObject({ ok: false, reason });
     }
   });
 });

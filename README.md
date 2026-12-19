@@ -32,7 +32,7 @@ Zingo PC and zingolib provide wallet access. The experimental Orchard signature 
 | Viewing key | The signing path uses it in Electron's main process. It is not put in a petition, memo or export. Zingo's separate backup flow can reveal it after authorization. A holder of the relevant viewing key can sign; this does not demonstrate spending authority. |
 | Support for a proposal | The sender and recipient and their relevant viewing-key holders can see the memo. A published list links names, heights and possibly transaction IDs. **Not a secret ballot.** |
 | Saved proposals | Encrypted in the local profile, separated by wallet and network. An unlocked wallet or a holder of the full viewing key and local data can access them. Exported JSON is plaintext. Forgetting a proposal does not erase exports, backups or memos. |
-| Price | On explicit request, Kraken and Coinbase see the connection IP and timing, not the proposed name. |
+| Price | Only when you select **Get the ZEC price**, the wallet contacts Kraken, Coinbase Exchange, Gemini and Bitfinex directly (not via Nym). Each can see your connection IP address, request time and the ZEC/USD pair, not your proposed name or wallet address. |
 
 ## 4. Installation
 
@@ -107,7 +107,7 @@ From the repository root:
 - Experimental, unaudited signature scheme; not a production election or financial authorization system. Name ownership depends on the history the registry serves. An unsupported or inconsistent history is not a trustworthy positive result.
 - The public file can omit signatures or misstate arrival blocks. It cannot independently prove memo delivery or completeness. The collecting wallet distinguishes its own observations from file claims. Never disclose your wallet's viewing key as a receipt.
 - Limits: 2,000,000 bytes per JSON import/export, 5,000 signatures per list and 50,000 history events. Use **Open a file** to re-import trusted exports from older versions. Legacy shared records are not attributed to another wallet, migrated or scrubbed automatically; protect the old profile.
-- Registration takes the mean of two recent exchange trades only if they agree within 5%. The estimate expires after at most 60 seconds and includes a 3% buffer. It does not guarantee the mint’s price or reserve a name. Review the amount again before sending. Renewal, transfer, release and unlock-code purchases are not implemented.
+- Registration requires **at least two independent ZEC/USD trades** from Kraken, Coinbase Exchange, Gemini or Bitfinex. Trades must be at most 300 seconds old; timestamps over 30 seconds ahead are rejected. The wallet averages the largest group whose highest price is at most 1.05 times its lowest (ties favor the smallest spread). It shows the contributing exchanges or, on failure, per-exchange diagnostics. No single-source or cached balance fallback. The estimate expires after at most 60 seconds or when the oldest included trade expires, and includes a 3% buffer. It does not guarantee the mint’s price or reserve a name. Review the amount again before sending. Renewal, transfer, release and unlock-code purchases are not implemented.
 - New Names and Petitions screens include Kazakh. Untranslated wallet screens use fallback text. No signed desktop installers are provided. On Linux the production build passed; an isolated GUI smoke test reached onboarding, not a live testnet round trip.
 
 ### Attribution and prior work

@@ -23,6 +23,13 @@ import styles from "./Names.module.css";
 
 type Quote = { ok: true; available: boolean; usdPerYear: number } | { ok: false; reason: string };
 
+type Rate = { usdPerZec: number; fetchedAt: number; expiresAt: number; sources: string[] };
+type PriceCheck = { name: string } & (
+  | { status: "fresh"; price: number }
+  | { status: "unavailable" | "invalid" | "stale" | "future" }
+);
+type RateAnswer = ({ ok: true } & Rate) | { ok: false; reason: string; diagnostics: PriceCheck[] };
+
 type NamesProps = {
   renameWallet: (id: number, alias: string) => Promise<void>;
 };
@@ -37,14 +44,14 @@ const Names: React.FC<NamesProps> = ({ renameWallet }) => {
 
   const [typed, setTyped] = useState<string>("");
   const [quote, setQuote] = useState<Quote | null>(null);
-  const [rate, setRate] = useState<{ usdPerZec: number; fetchedAt: number; expiresAt: number } | null>(null);
+  const [rate, setRate] = useState<Rate | null>(null);
   useEffect(() => {
     if (!rate) return;
     const timer = setTimeout(() => setRate(null), Math.max(0, rate.expiresAt - Date.now()));
     return () => clearTimeout(timer);
   }, [rate]);
   const [busy, setBusy] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState<React.ReactNode>(null);
 
   const name = typed
     .trim()
@@ -100,9 +107,24 @@ const Names: React.FC<NamesProps> = ({ renameWallet }) => {
   const askPrice = async () => {
     setBusy(true);
     setError("");
-    const answer = await ipcRenderer.invoke("zns:rate").catch(() => null);
-    if (answer?.ok && answer.expiresAt > Date.now()) setRate(answer);
-    else setError(t("names.unsafe-rate"));
+    const answer: RateAnswer | null = await ipcRenderer.invoke("zns:rate").catch(() => null);
+    if (answer?.ok && answer.expiresAt > Date.now()) {
+      setRate(answer);
+    } else {
+      setRate(null);
+      const failure = answer && !answer.ok ? answer : null;
+      setError(
+        <>
+          {t(failure?.reason === "spread" ? "names.rate-spread" : "names.unsafe-rate")}
+          {failure?.diagnostics?.map((check) => (
+            <div key={check.name}>
+              {check.name}:{" "}
+              {check.status === "fresh" ? `$${check.price.toFixed(2)}/ZEC` : t(`names.rate-${check.status}`)}
+            </div>
+          ))}
+        </>,
+      );
+    }
     setBusy(false);
   };
 
@@ -234,6 +256,7 @@ const Names: React.FC<NamesProps> = ({ renameWallet }) => {
               {rate && (
                 <p className={styles.note}>
                   {t("names.rate-source", {
+                    sources: rate.sources.join(" + "),
                     price: rate.usdPerZec.toFixed(2),
                     time: new Date(rate.fetchedAt).toLocaleTimeString(language),
                   })}

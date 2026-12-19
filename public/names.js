@@ -10,17 +10,74 @@ const NAME = /^[a-z0-9]{1,63}$/;
 const LOOKUP_TIMEOUT_MS = 8000;
 const REQUEST_TIMEOUT_MS = 15000;
 
-// Two exchanges the mint asks as well (zns-mint, pricing.rs).
+// One last trade per independent ZEC/USD market. Never use the local receipt time as a trade time.
+const MAX_AGE_MS = 300_000;
+const PRICE_TIMEOUT_MS = 6_000;
 const PRICE_SOURCES = [
-  [
-    "https://api.kraken.com/0/public/Trades?pair=XZECZUSD&count=1",
-    (j) => {
+  {
+    name: "Kraken",
+    url: "https://api.kraken.com/0/public/Trades?pair=XZECZUSD&count=1",
+    read: (j) => {
       const trade = j.result.XZECZUSD.at(-1);
       return [trade[0], trade[2] * 1000];
     },
-  ],
-  ["https://api.exchange.coinbase.com/products/ZEC-USD/ticker", (j) => [j.price, Date.parse(j.time)]],
+  },
+  {
+    name: "Coinbase",
+    url: "https://api.exchange.coinbase.com/products/ZEC-USD/ticker",
+    read: (j) => [j.price, Date.parse(j.time)],
+  },
+  {
+    name: "Gemini",
+    url: "https://api.gemini.com/v1/trades/zecusd?limit_trades=1",
+    read: ([trade]) => [trade.price, trade.timestampms],
+  },
+  {
+    name: "Bitfinex",
+    url: "https://api-pub.bitfinex.com/v2/trades/tZECUSD/hist?limit=1",
+    read: ([trade]) => [trade[3], trade[1]],
+  },
 ];
+
+async function fetchTrade({ name, url, read }, fetchImpl) {
+  const signal = AbortSignal.timeout(PRICE_TIMEOUT_MS);
+  let response;
+  try {
+    response = await fetchImpl(url, { signal, redirect: "error", credentials: "omit" });
+  } catch {
+    return { name, status: "unavailable" };
+  }
+  if (!response.ok) return { name, status: "unavailable" };
+  try {
+    const [raw, time] = read(await response.json());
+    const price = typeof raw === "string" ? Number(raw) : raw;
+    if (!Number.isFinite(price) || price <= 1 || price >= 1_000_000 || !Number.isFinite(time) || time <= 0)
+      return { name, status: "invalid" };
+    return { name, price, time };
+  } catch {
+    return { name, status: signal.aborted ? "unavailable" : "invalid" };
+  }
+}
+
+// Use the largest group whose extremes agree (not a chain of adjacent 5% steps).
+// Prefer the tightest spread when equally many markets agree.
+function agreeingGroup(fresh) {
+  const sorted = [...fresh].sort((a, b) => a.price - b.price);
+  let best = [];
+  let bestSpread = Infinity;
+  for (let low = 0; low < sorted.length - 1; low++) {
+    for (let high = low + 1; high < sorted.length; high++) {
+      const spread = sorted[high].price / sorted[low].price;
+      if (spread > 1.05) break;
+      const size = high - low + 1;
+      if (size > best.length || (size === best.length && spread < bestSpread)) {
+        best = sorted.slice(low, high + 1);
+        bestSpread = spread;
+      }
+    }
+  }
+  return best;
+}
 
 const withDeadline = async (promise, ms) => {
   let timer;
@@ -128,36 +185,34 @@ function createNames({
     }
   }
 
-  /** Consent is explicit. A disconnected exchange or a stale/outlying trade is not a price. */
+  /** Only an explicit request may contact the exchanges. A failed refresh invalidates the last price. */
   async function rate() {
     latestRate = undefined;
-    try {
-      const [a, b] = await Promise.all(
-        PRICE_SOURCES.map(async ([url, read]) => {
-          const response = await fetchImpl(url, {
-            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-            redirect: "error",
-            credentials: "omit",
-          });
-          if (!response.ok) throw Error();
-          const [raw, time] = read(await response.json());
-          const price = Number(raw);
-          if (!(price > 1 && price < 1_000_000) || !Number.isFinite(time)) throw Error();
-          return { price, time };
-        }),
-      );
-      const now = Date.now();
-      if ([a, b].some(({ time }) => now - time > 300000 || time - now > 30000)) return { ok: false, reason: "stale" };
-      if (Math.max(a.price, b.price) / Math.min(a.price, b.price) > 1.05) return { ok: false, reason: "spread" };
-      latestRate = {
-        usdPerZec: (a.price + b.price) / 2,
-        fetchedAt: now,
-        expiresAt: Math.min(now + 60000, a.time + 300000, b.time + 300000),
-      };
-      return { ok: true, ...latestRate };
-    } catch {
-      return { ok: false, reason: "network" };
+    const trades = await Promise.all(PRICE_SOURCES.map((source) => fetchTrade(source, fetchImpl)));
+    // Evaluate all timestamps together, after the slowest response.
+    const now = Date.now();
+    const fresh = [];
+    const diagnostics = trades.map((trade) => {
+      const { name, price, time } = trade;
+      if (trade.status) return trade;
+      if (time > now + 30_000) return { name, status: "future" };
+      if (now - time > MAX_AGE_MS) return { name, status: "stale" };
+      fresh.push(trade);
+      return { name, status: "fresh", price };
+    });
+    const group = agreeingGroup(fresh);
+    if (group.length < 2) {
+      const expired = diagnostics.some(({ status }) => status === "stale" || status === "future");
+      return { ok: false, reason: fresh.length >= 2 ? "spread" : expired ? "stale" : "network", diagnostics };
     }
+    latestRate = {
+      usdPerZec: group.reduce((sum, trade) => sum + trade.price, 0) / group.length,
+      sources: fresh.filter((trade) => group.includes(trade)).map((trade) => trade.name),
+      fetchedAt: now,
+      // Expire at the first millisecond outside the inclusive 300 s trade window.
+      expiresAt: Math.min(now + 60_000, ...group.map(({ time }) => Math.floor(time) + MAX_AGE_MS + 1)),
+    };
+    return { ok: true, ...latestRate };
   }
 
   return { resolve, all, quote, claim, rate };
