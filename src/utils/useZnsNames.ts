@@ -2,6 +2,10 @@
 //
 // The main process keeps the list and hands it over complete, so finding the names of an address is a lookup
 // in memory: nobody is asked about the people this wallet pays.
+//
+// Only screens about names (Names, Petitions) download the list, with `{ download: true }`. Every other
+// screen (History, Dashboard, Send confirmation) uses the list those screens left behind, if any, and never
+// contacts the registry: those requests do not go through the mixnet.
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ContextApp } from "../context/ContextAppState";
 import { ServerChainNameEnum } from "../components/appstate";
@@ -29,7 +33,7 @@ export type ZnsNames = {
   nameOf: (address?: string) => string;
 };
 
-export function useZnsNames(): ZnsNames {
+export function useZnsNames({ download = false }: { download?: boolean } = {}): ZnsNames {
   const { currentWallet } = useContext(ContextApp);
   const chain = currentWallet?.chain_name;
   const [names, setNames] = useState<ZnsName[] | null>(chain ? (lists.get(chain) ?? null) : null);
@@ -38,16 +42,16 @@ export function useZnsNames(): ZnsNames {
   useEffect(() => {
     setNames(chain ? (lists.get(chain) ?? null) : null);
     setFailed(false);
-    if (!chain || chain === ServerChainNameEnum.regtestChainName) return;
+    if (!download || !chain || chain === ServerChainNameEnum.regtestChainName) return;
     let cancelled = false;
     const refresh = async () => {
-      const answer = await ipcRenderer.invoke("zns:names", chain);
-      if (cancelled || !answer) return;
-      if (answer.ok) {
+      const answer = await ipcRenderer.invoke("zns:names", chain).catch(() => null);
+      if (cancelled) return;
+      if (answer?.ok) {
         lists.set(chain, answer.names);
         setNames(answer.names);
       }
-      setFailed(!answer.ok);
+      setFailed(!answer?.ok);
     };
     refresh();
     const timer = setInterval(refresh, REFRESH_MS);
@@ -55,7 +59,7 @@ export function useZnsNames(): ZnsNames {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [chain]);
+  }, [chain, download]);
 
   const index = useMemo(() => (names ? byAddress(names) : NONE), [names]);
   const nameOf = useCallback(

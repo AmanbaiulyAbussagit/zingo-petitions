@@ -137,6 +137,7 @@ const WalletPetitions: React.FC = () => {
   return (
     <Screen title={t("petitions.title")}>
       <p className={styles.note}>{t("petitions.test-only")}</p>
+      <p className={styles.note}>{t("names.direct-note")}</p>
       <div className={styles.actions}>
         {!readOnly && chain === "test" && (
           <Button variant="primary" icon={PlusIcon} disabled={!saved} onClick={() => setView({ kind: "new" })}>

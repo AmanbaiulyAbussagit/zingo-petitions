@@ -98,8 +98,10 @@ of that address's viewing key can see the memo.
 
 ## 4. The name registry
 
-- Names: the wallet downloads the whole list (`zcashname-sdk` 0.19, `resolve` with no parameters) every 30 seconds
-  and looks names and addresses up in memory. `verify()` checks the registry's viewing key against the SDK's.
+- Names: the wallet downloads the whole list (`zcashname-sdk` 0.19, `resolve` with no parameters) only on
+  the Names and Petitions screens or when a name is typed in Send, at most every 30 seconds (the SDK client's
+  own never-ending timer is made inert), and looks names and addresses up in memory. `verify()` checks the
+  registry's viewing key against the SDK's.
   No request carries a name or an address. The SDK's `reverseLookup`, `resolveNameOnServer` and `events({ name })`
   would, and are not used.
 - Petitions: the checker downloads the whole event history (pages of 500) and the `status`. Same property.

@@ -27,7 +27,7 @@ Zingo PC and zingolib provide wallet access. The experimental Orchard signature 
 
 | Data | Who can see it and when |
 |---|---|
-| Name lookups | `zcashname-sdk` 0.19.0 fetches the full list, refreshing approximately every 30 seconds. The registry sees IP and timing, not the selected name. Opening an external profile is different. Registry requests do not use Nym. |
+| Name lookups | `zcashname-sdk` 0.19.0 fetches the full list, only while the Names or Petitions screen is open or when you type a name in Send, at most every 30 seconds. History, Dashboard and Send review use the list already downloaded. The registry sees IP and timing, not the selected name. Opening an external profile is different. Registry requests do not use Nym. |
 | Name history | Online checks request full event pages from `light.zcash.me`. The registry is trusted for content and indexed height; the verifier does not run an independent Zcash node. |
 | Viewing key | The signing path uses it in Electron's main process. It is not put in a petition, memo or export. Zingo's separate backup flow can reveal it after authorization. A holder of the relevant viewing key can sign; this does not demonstrate spending authority. |
 | Support for a proposal | The sender and recipient and their relevant viewing-key holders can see the memo. A published list links names, heights and possibly transaction IDs. **Not a secret ballot.** |

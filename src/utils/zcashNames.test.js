@@ -64,6 +64,46 @@ describe("names", () => {
     expect(await names.resolve("alice", "test")).toEqual({ ok: false, reason: "network" });
   });
 
+  it("with the real SDK, contacts the registry only when a lookup asks, never on a timer", async () => {
+    const { ZNS_NETWORKS } = require("zcashname-sdk");
+    const methods = [];
+    const realFetch = global.fetch;
+    global.fetch = jest.fn(async (_url, { body }) => {
+      const { method } = JSON.parse(body);
+      methods.push(method);
+      const result =
+        method === "status"
+          ? { viewing_key: ZNS_NETWORKS.testnet.viewingKey }
+          : [{ name: "alice", address: UA, last_action: "claim", expires_at: "0" }];
+      return { ok: true, json: async () => ({ result }) };
+    });
+    jest.useFakeTimers();
+    const settle = async () => {
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+    };
+    try {
+      const names = createNames();
+      jest.advanceTimersByTime(120_000);
+      await settle();
+      expect(methods).toEqual([]); // nothing before the first lookup
+
+      expect(await names.resolve("alice", "test")).toEqual({ ok: true, address: UA });
+      expect(methods.sort()).toEqual(["resolve", "status"]);
+
+      jest.advanceTimersByTime(120_000); // the SDK's own 30-second timer fires four times
+      await settle();
+      expect(methods).toHaveLength(2);
+
+      expect(await names.all("test")).toMatchObject({ ok: true }); // list older than 30 s: one download
+      expect(methods.filter((m) => m === "resolve")).toHaveLength(2);
+      expect(await names.resolve("alice", "test")).toEqual({ ok: true, address: UA }); // fresh: none
+      expect(methods.filter((m) => m === "resolve")).toHaveLength(2);
+    } finally {
+      jest.useRealTimers();
+      global.fetch = realFetch;
+    }
+  });
+
   it("hands over the whole list with only what the screens use", async () => {
     const { names } = makeNames();
     expect(await names.all("test")).toEqual({ ok: true, names: [{ name: "alice", address: UA, expiresAt: "0" }] });

@@ -17,7 +17,7 @@ const DAYS = [1, 3, 7, 30];
 const NewPetition: React.FC<{ onCreated: (petition: SavedPetition) => Promise<void> }> = ({ onCreated }) => {
   const { t } = useI18n();
   const { currentWallet, addressesUnified } = useContext(ContextApp);
-  const { names } = useZnsNames();
+  const { names } = useZnsNames({ download: true });
   const own = useMemo(() => {
     const addresses = new Set(addressesUnified.map((a) => a.encoded_address));
     return (names ?? []).filter((n) => addresses.has(n.address)).map((n) => n.name);

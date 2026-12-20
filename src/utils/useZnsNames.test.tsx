@@ -8,16 +8,20 @@ jest.mock("../electronBridge");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { ipcRenderer } = require("../electronBridge");
 
-const Probe: React.FC<{ address?: string }> = ({ address }) => {
-  const { nameOf, failed } = useZnsNames();
+const Probe: React.FC<{ address?: string; download?: boolean }> = ({ address, download = true }) => {
+  const { nameOf, failed } = useZnsNames({ download });
   return <p data-testid="name">{`${nameOf(address)}|${failed}`}</p>;
 };
-const show = async (chain_name: ServerChainNameEnum, address?: string) => {
-  render(<Probe address={address} />, { contextOverrides: { currentWallet: { id: 1, chain_name } } as any });
+const show = async (chain_name: ServerChainNameEnum, address?: string, download = true) => {
+  const view = render(<Probe address={address} download={download} />, {
+    contextOverrides: { currentWallet: { id: 1, chain_name } } as any,
+  });
   await act(async () => {
     await Promise.resolve();
   });
-  return screen.getByTestId("name").textContent;
+  const text = screen.getByTestId("name").textContent;
+  view.unmount();
+  return text;
 };
 const list = (...names: [string, string][]) => ({
   ok: true,
@@ -46,8 +50,24 @@ describe("useZnsNames", () => {
     expect(await show(ServerChainNameEnum.testChainName, "u1a")).toBe("|true");
   });
 
+  it("reports a broken IPC call as a failed download, not an unhandled rejection", async () => {
+    ipcRenderer.invoke.mockRejectedValue(new Error("no handler"));
+    expect(await show(ServerChainNameEnum.testChainName, "u1a")).toBe("|true");
+  });
+
   it("asks nothing on regtest", async () => {
     await show(ServerChainNameEnum.regtestChainName, "u1a");
+    expect(ipcRenderer.invoke).not.toHaveBeenCalled();
+  });
+
+  it("without download, asks nothing and uses the list a names screen left behind", async () => {
+    ipcRenderer.invoke.mockResolvedValue(list(["bob", "u1b"]));
+    expect(await show(ServerChainNameEnum.mainChainName, "u1b", false)).toBe("|false");
+    expect(ipcRenderer.invoke).not.toHaveBeenCalled();
+
+    await show(ServerChainNameEnum.mainChainName, "u1b", true);
+    ipcRenderer.invoke.mockClear();
+    expect(await show(ServerChainNameEnum.mainChainName, "u1b", false)).toBe("bob.zec|false");
     expect(ipcRenderer.invoke).not.toHaveBeenCalled();
   });
 });

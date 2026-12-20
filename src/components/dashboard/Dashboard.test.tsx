@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { render } from "../../test-utils";
 import {
   InfoClass,
@@ -26,6 +26,8 @@ jest.mock("react-router-dom", () => {
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const Dashboard = require("./Dashboard").default;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { ipcRenderer } = require("../../electronBridge");
 
 const makeWallet = (chain = ServerChainNameEnum.mainChainName) =>
   ({ id: 0, fileName: "z.dat", alias: "w", chain_name: chain }) as any;
@@ -115,6 +117,15 @@ describe("Dashboard", () => {
   });
 
   describe("last transactions", () => {
+    it("never downloads the list of Zcash Names: the registry is not behind the mixnet", async () => {
+      renderDash({ valueTransfers: [makeVT(5)] });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(screen.getByText("Last Transactions")).toBeInTheDocument();
+      expect(ipcRenderer.invoke).not.toHaveBeenCalledWith("zns:names", expect.anything());
+    });
+
     it("says when there are none", () => {
       renderDash({ valueTransfers: [] });
       expect(screen.getByText("No transactions yet")).toBeInTheDocument();

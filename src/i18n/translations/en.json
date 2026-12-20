@@ -1474,6 +1474,7 @@
     "pay-note": "You will see the payment before it is sent. Do not change its memo: it holds the order. If someone gets the name first, the mint refunds the payment less a small fee.",
     "buy": "Continue to payment",
     "private-note": "Names are looked up on this computer, in a list that everyone downloads whole. Nobody learns which name you type or pay.",
+    "direct-note": "Requests to the name registry go directly, not through the Nym mixnet.",
     "regtest": "Names work on Mainnet and Testnet.",
     "label": "Zcash name"
   },

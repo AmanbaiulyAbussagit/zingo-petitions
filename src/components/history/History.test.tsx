@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { render } from "../../test-utils";
 import {
   AddressBookEntryClass,
@@ -47,6 +47,8 @@ afterEach(() => {
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const History = require("./History").default;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { ipcRenderer } = require("../../electronBridge");
 
 const makeVt = (overrides: Partial<ValueTransferClass> = {}): ValueTransferClass =>
   Object.assign(
@@ -81,6 +83,20 @@ const search = (value: string) =>
   fireEvent.change(screen.getByRole("searchbox", { name: "Search history" }), { target: { value } });
 
 describe("History", () => {
+  it("never downloads the list of Zcash Names: the registry is not behind the mixnet", async () => {
+    render(<History />, {
+      contextOverrides: {
+        currentWallet: { id: 1, chain_name: ServerChainNameEnum.mainChainName } as any,
+        valueTransfers: [makeVt({ txid: "tx1" })],
+      },
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();
+    expect(ipcRenderer.invoke).not.toHaveBeenCalledWith("zns:names", expect.anything());
+  });
+
   it("renders the 'History' header", () => {
     render(<History />);
     expect(screen.getByRole("heading", { name: "History" })).toBeInTheDocument();

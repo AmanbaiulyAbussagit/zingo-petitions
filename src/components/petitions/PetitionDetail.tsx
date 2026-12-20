@@ -74,7 +74,7 @@ const PetitionDetail: React.FC<PetitionDetailProps> = ({ saved, onForget }) => {
   const { t, language } = useI18n();
   const navigate = useNavigate();
   const { addressesUnified, valueTransfers, info, readOnly, setSendTo } = useContext(ContextApp);
-  const { names, failed } = useZnsNames();
+  const { names, failed } = useZnsNames({ download: true });
   const { id, petition, author, signatures } = saved;
 
   const [tally, setTally] = useState<TallyType | null>(null);

@@ -1,14 +1,34 @@
 // Zcash Names, looked up on this computer.
 //
-// zcashname-sdk downloads the whole list of names and refreshes it every 30 seconds, the same request from
-// every client. Finding the address of a name, or the names of an address, then needs no request at all, so
-// the registry never learns who this wallet pays. The SDK's own `reverseLookup`, `resolveNameOnServer` and
-// `events({ name })` do tell it, and must not be used here.
+// zcashname-sdk downloads the whole list of names, the same request from every client. Finding the address
+// of a name, or the names of an address, then needs no request at all, so the registry never learns who this
+// wallet pays. The SDK's own `reverseLookup`, `resolveNameOnServer` and `events({ name })` do tell it, and
+// must not be used here.
+//
+// The SDK client also downloads the list on construction and then every 30 seconds for ever, with no way to
+// stop it. That would show the registry this computer's IP address every 30 seconds, outside the mixnet, for
+// every wallet. So the client used here ignores those calls and downloads only when a lookup asks for it,
+// and at most once per LIST_MAX_AGE_MS.
 
 const NETWORKS = { main: "mainnet", test: "testnet" };
 const NAME = /^[a-z0-9]{1,63}$/;
 const LOOKUP_TIMEOUT_MS = 8000;
 const REQUEST_TIMEOUT_MS = 15000;
+const LIST_MAX_AGE_MS = 30_000;
+
+/** The SDK's client, downloading only when `download()` is called. */
+function onDemand(ZNS) {
+  const sdkSync = ZNS.prototype.sync;
+  return class OnDemandZNS extends ZNS {
+    // Called by the SDK's constructor and by its never-ending 30-second timer: do nothing.
+    sync() {}
+    /** One download of the whole list (joined with one already running). Never rejects. */
+    async download() {
+      if (typeof sdkSync === "function") sdkSync.call(this);
+      await this.syncing;
+    }
+  };
+}
 
 // One last trade per independent ZEC/USD market. Never use the local receipt time as a trade time.
 const MAX_AGE_MS = 300_000;
@@ -103,10 +123,18 @@ function createNames({
     const network = Object.hasOwn(NETWORKS, chain) ? NETWORKS[chain] : null;
     if (!network) return null;
     if (!books.has(chain)) {
-      const { ZNS } = loadSdk();
-      books.set(chain, { client: new ZNS({ network, timeout: REQUEST_TIMEOUT_MS }), checked: null });
+      // Created on the first lookup of this network, never at start-up.
+      const ZNS = onDemand(loadSdk().ZNS);
+      books.set(chain, { client: new ZNS({ network, timeout: REQUEST_TIMEOUT_MS }), checked: null, fetchedAt: 0 });
     }
     return books.get(chain);
+  }
+
+  /** Download the list unless the last good one is younger than LIST_MAX_AGE_MS. */
+  async function fresh(entry) {
+    if (entry.client.names && Date.now() - entry.fetchedAt < LIST_MAX_AGE_MS) return;
+    await entry.client.download();
+    if (entry.client.names) entry.fetchedAt = Date.now();
   }
 
   /** The registration of `name` or null. Throws when there is no list that can be trusted. */
@@ -116,7 +144,8 @@ function createNames({
       entry.checked = null;
       throw error;
     });
-    const [registration] = await withDeadline(Promise.all([entry.client.resolveName(name), entry.checked]), timeoutMs);
+    const lookup = fresh(entry).then(() => entry.client.resolveName(name));
+    const [registration] = await withDeadline(Promise.all([lookup, entry.checked]), timeoutMs);
     return registration;
   }
 

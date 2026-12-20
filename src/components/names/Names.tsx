@@ -39,7 +39,7 @@ const Names: React.FC<NamesProps> = ({ renameWallet }) => {
   const { t, language } = useI18n();
   const navigate = useNavigate();
   const { currentWallet, addressesUnified, valueTransfers, info, readOnly, setSendTo } = useContext(ContextApp);
-  const { names, failed } = useZnsNames();
+  const { names, failed } = useZnsNames({ download: true });
   const chain = currentWallet?.chain_name;
 
   const [typed, setTyped] = useState<string>("");
@@ -183,6 +183,7 @@ const Names: React.FC<NamesProps> = ({ renameWallet }) => {
   return (
     <Screen title={t("names.title")}>
       {failed && <AlertBanner tone="warning">{t("names.offline")}</AlertBanner>}
+      <p className={styles.note}>{t("names.direct-note")}</p>
 
       <Card className={styles.column}>
         <h2 className={styles.heading}>{t("names.mine")}</h2>
