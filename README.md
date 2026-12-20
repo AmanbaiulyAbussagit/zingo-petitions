@@ -1,7 +1,7 @@
 # Zingo Petitions · one signature per Zcash name
 
 **Zcash Build Weekend Kazakhstan 2026**
-**Category:** IV — Governance & Coordination · **Challenge:** Zingo Labs × Zcash Names
+**Category:** II — Identity, Access & Communication · **Challenge:** Zingo Labs × Zcash Names
 Experimental fork of Zingo PC 3.1.1, not an official Zingo release.
 
 **Demo video:** [t.me/zcashkz/595/1762](https://t.me/zcashkz/595/1762) · [Live testnet evidence](docs/evidence/README.md) · [Protocol and trust model](petition-kit/PROTOCOL.md)
