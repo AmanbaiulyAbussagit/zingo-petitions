@@ -1,0 +1,14 @@
+{
+  "petition": {
+    "v": 1,
+    "network": "test",
+    "title": "Petition 1",
+    "text": "Description",
+    "creator": "johnwallet",
+    "collect": "utest1l797793kq9mpafxwwsyjx7hmx9mjjthwjf3p8wexd0yjarjtwhw5wst0nhh3mg6s0z0mgmjshxl8p9vcu768w5kue2x05drxtgqxvefa",
+    "opens": 4766367,
+    "closes": 4776735
+  },
+  "author": "6BL4UqzTWhFNO7i-DELujYAr3FJSZeNGJ0GsYfIYGiH-3AysdutrMyNULjSLYKKsf_17Lgu9WOkwZAPyAECwJw",
+  "signatures": []
+}
